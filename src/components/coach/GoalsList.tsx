@@ -163,7 +163,7 @@ function AddGoalForm({ onSuccess }: { onSuccess: () => void }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-1.5 rounded-md bg-accent-teal text-sm font-medium text-white hover:bg-accent-teal/80 disabled:opacity-50 transition-colors"
+        className="w-full py-1.5 rounded-md bg-accent-teal-deep text-sm font-medium text-white hover:bg-accent-teal-deep/80 disabled:opacity-50 transition-colors"
       >
         {loading ? "กำลังบันทึก…" : "บันทึกเป้าหมาย"}
       </button>

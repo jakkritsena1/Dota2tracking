@@ -73,11 +73,11 @@ export function ImpVsMmrChart({ data }: Props) {
               width={36}
             />
             <Tooltip content={<CustomTooltip />} />
-            <ReferenceLine x={avgImp} stroke="#4C9BE8" strokeDasharray="3 3" />
+            <ReferenceLine x={avgImp} stroke="#60A5FA" strokeDasharray="3 3" />
             <ReferenceLine y={0} stroke="#999999" />
             <Scatter
               data={chartData}
-              fill="#4C9BE8"
+              fill="#60A5FA"
             />
           </ScatterChart>
         </ResponsiveContainer>

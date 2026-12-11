@@ -90,7 +90,7 @@ export function WeaknessCards({ weaknesses }: Props) {
                     <Link
                       key={mid}
                       href={`/match/${mid}`}
-                      className="text-[10px] text-accent-teal hover:underline"
+                      className="text-[10px] text-accent-teal hover:underline pointer-coarse:text-xs pointer-coarse:py-2 pointer-coarse:px-1"
                     >
                       #{mid}
                     </Link>

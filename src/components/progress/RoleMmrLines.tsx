@@ -19,7 +19,7 @@ interface Props {
 }
 
 const ROLE_COLORS: Record<string, string> = {
-  carry: "#4C9BE8",
+  carry: "#60A5FA",
   mid: "#F59E0B",
   offlane: "#EC041F",
   support: "#2ACB4F",

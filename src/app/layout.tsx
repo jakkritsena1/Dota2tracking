@@ -1,8 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { IBM_Plex_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import AppShell, { type Profile } from "@/components/layout/AppShell";
 import { getServerSupabaseForUser } from "@/lib/supabase/server-user";
+
+// Self-hosted by next/font at build time: no render-blocking request to
+// Google Fonts on page load.
+const plexThai = IBM_Plex_Sans_Thai({
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-thai",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -11,6 +21,12 @@ export const metadata: Metadata = {
   },
   description: "Personal Dota 2 statistics and coaching dashboard",
   robots: "noindex, nofollow", // personal dashboard — don't index
+  openGraph: {
+    type: "website",
+    siteName: "Dota 2 Dashboard",
+    title: "Dota 2 Dashboard",
+    description: "เข้าสู่ระบบด้วย Steam เพื่อดูสถิติ Dota 2 ของคุณ",
+  },
 };
 
 export const viewport: Viewport = {
@@ -38,7 +54,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="th" suppressHydrationWarning>
+    <html lang="th" suppressHydrationWarning className={plexThai.variable}>
       <body>
         <AppShell profile={profile}>{children}</AppShell>
         <SpeedInsights />

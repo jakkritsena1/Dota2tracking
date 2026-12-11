@@ -63,7 +63,7 @@ export default async function HeroesPage({ searchParams }: PageProps) {
 
       {/* 796fr/380fr and the 1232px trigger are stratz.com's own measured
           main/rail split and breakpoint — see the note in globals.css. */}
-      <div className="grid gap-6 min-[1232px]:grid-cols-[796fr_380fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 min-[1232px]:grid-cols-[minmax(0,796fr)_minmax(0,380fr)]">
         {/* HE-1: 4-quadrant scatter — a real chart, needs the room */}
         <PoolScatter data={pool} />
 

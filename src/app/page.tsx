@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getServerSupabaseForUser } from "@/lib/supabase/server-user";
-import { parseRange, parseRole, rangeToStartDate } from "@/lib/utils";
+import { latestWeaknesses, parseRange, parseRole, rangeToStartDate } from "@/lib/utils";
 import { PlayerHeader } from "@/components/overview/PlayerHeader";
 import { FormBar } from "@/components/overview/FormBar";
 import { KpiCards } from "@/components/overview/KpiCards";
@@ -29,7 +29,9 @@ import type {
 } from "@/types/database";
 
 export const metadata: Metadata = {
-  title: "Overview",
+  // The root page shares a segment with the layout, so the layout's title
+  // template does not apply here: spell the full title out.
+  title: { absolute: "Overview | Dota 2 Dashboard" },
   description: "ภาพรวมสถิติ Dota 2 ของฉัน",
 };
 
@@ -115,8 +117,11 @@ export default async function OverviewPage({ searchParams }: PageProps) {
     db
       .from("weaknesses")
       .select("*")
+      // Every compute run inserts a fresh top 3 without deleting the old
+      // ones, so newest run first; latestWeaknesses() keeps only that run.
+      .order("computed_at", { ascending: false })
       .order("rank_order", { ascending: true })
-      .limit(3),
+      .limit(30),
 
     // OV-9: hero pool for advisor
     db.rpc("get_hero_pool_with_meta", {
@@ -145,7 +150,7 @@ export default async function OverviewPage({ searchParams }: PageProps) {
   const summary = (summaryData as SummaryRow[] | null)?.[0] ?? null;
   const mmrSeries = (mmrData as MmrSeriesRow[] | null) ?? [];
   const form10 = (formMatches ?? []).slice().reverse();
-  const weaknesses = (weaknessData as Weakness[] | null) ?? [];
+  const weaknesses = latestWeaknesses((weaknessData as Weakness[] | null) ?? []);
   const heroPool = (heroPoolData as HeroPoolWithMetaRow[] | null) ?? [];
   const dailySummaries = (dailyData as DailySummary[] | null) ?? [];
   const sessions = (sessionData as SessionWinrateRow[] | null) ?? [];

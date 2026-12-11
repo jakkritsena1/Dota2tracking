@@ -42,7 +42,7 @@ export function Sparkline({
   const stroke = {
     win: "#2ACB4F",
     loss: "#EC041F",
-    teal: "#10A4C1",
+    teal: "#60A5FA",
     muted: "#5C5C5C",
   }[resolved];
 

@@ -51,6 +51,9 @@ export function SegmentedControl<T extends string>({
             className={cn(
               "rounded font-medium transition-all focus-ring whitespace-nowrap",
               size === "md" ? "px-3.5 py-1.5 text-sm" : "px-3 py-1 text-xs",
+              // Touch screens: at least 40px tall so the range/role
+              // toggles are easy to hit.
+              "pointer-coarse:min-h-10",
               active
                 ? "bg-brand-gradient text-white shadow-ambient"
                 : "text-text-secondary hover:text-text-primary hover:bg-bg-overlay",

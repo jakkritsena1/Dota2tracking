@@ -179,3 +179,21 @@ export function formatClock(seconds: number): string {
   const abs = Math.abs(Math.round(seconds));
   return `${sign}${Math.floor(abs / 60)}:${(abs % 60).toString().padStart(2, "0")}`;
 }
+
+// ── Weaknesses ────────────────────────────────────────────────
+
+/**
+ * Keep only the newest compute run's rows (max 3), in rank order.
+ * The weaknesses table accumulates one top-3 per run, so without this the
+ * same metric shows up once per run ("Gold per minute" three times).
+ * Expects rows ordered computed_at desc, rank_order asc.
+ */
+export function latestWeaknesses<T extends { computed_at: string; metric: string }>(rows: T[]): T[] {
+  if (rows.length === 0) return rows;
+  const latest = rows[0].computed_at;
+  const seen = new Set<string>();
+  return rows
+    .filter((r) => r.computed_at === latest)
+    .filter((r) => (seen.has(r.metric) ? false : (seen.add(r.metric), true)))
+    .slice(0, 3);
+}

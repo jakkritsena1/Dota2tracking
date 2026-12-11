@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -36,7 +35,7 @@
   }
 
   html {
-    font-family: 'Inter', 'Noto Sans Thai', system-ui, sans-serif;
+    font-family: var(--font-plex-thai), system-ui, sans-serif;
   }
 
   body {
@@ -187,6 +186,16 @@
   }
   .table-data .num {
     @apply text-right font-mono tabular-nums;
+  }
+
+  /* Touch screens: grow the tap area of in-table links (hero names,
+     hero rows) to ~40px without changing the row height — the padding
+     adds hit area, the equal negative margin cancels it in layout. */
+  @media (pointer: coarse) {
+    .table-data td a {
+      padding-block: 10px;
+      margin-block: -10px;
+    }
   }
 }
 
