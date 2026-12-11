@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 const config: Config = {
   darkMode: ["class"],
@@ -98,7 +99,7 @@ const config: Config = {
       },
       backgroundImage: {
         // STRATZ's own nav/CTA gradient, sampled from their site.
-        "brand-gradient": "linear-gradient(124deg, #0BAFD0, #078197)",
+        "brand-gradient": "linear-gradient(124deg, #2563EB, #1D4ED8)",
       },
       keyframes: {
         "fade-in": {
@@ -130,7 +131,12 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // `pointer-coarse:` — touch screens (Tailwind 3 has no built-in variant).
+    plugin(({ addVariant }) => {
+      addVariant("pointer-coarse", "@media (pointer: coarse)");
+    }),
+  ],
 };
 
 export default config;
