@@ -5,6 +5,7 @@ import {
   ScatterChart, Scatter, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, ReferenceLine, Cell,
 } from "recharts";
+import { niceScale } from "@/lib/chart-scale";
 import { ScatterChart as ScatterChartIcon } from "lucide-react";
 import type { HeroPoolWithMetaRow } from "@/types/database";
 import { HEROES } from "@/lib/hero-data";
@@ -49,6 +50,11 @@ export function PoolScatter({ data }: Props) {
     meta_wr_pct: (d.meta_wr ?? 0.5) * 100,
   }));
 
+  // Both axes zoom to where the heroes actually are (meta WR clusters in a
+  // few points around 50%), keeping the 50% / 51% quadrant lines in view.
+  const xScale = niceScale(chartData.map((d) => d.player_wr_pct), { clamp: [0, 100], include: [50], tickCount: 5, pad: 0.05 });
+  const yScale = niceScale(chartData.map((d) => d.meta_wr_pct), { clamp: [0, 100], include: [51], minSpan: 4 });
+
   if (chartData.length === 0) {
     return (
       <Card>
@@ -72,7 +78,8 @@ export function PoolScatter({ data }: Props) {
             <XAxis
               dataKey="player_wr_pct"
               type="number"
-              domain={[0, 100]}
+              domain={xScale.domain}
+              ticks={xScale.ticks}
               tick={{ fontSize: 10, fill: "#999999" }}
               tickLine={false}
               label={{ value: "Player WR %", position: "insideBottom", offset: -8, fill: "#999999", fontSize: 10 }}
@@ -80,7 +87,8 @@ export function PoolScatter({ data }: Props) {
             <YAxis
               dataKey="meta_wr_pct"
               type="number"
-              domain={[40, 60]}
+              domain={yScale.domain}
+              ticks={yScale.ticks}
               tick={{ fontSize: 10, fill: "#999999" }}
               tickLine={false}
               axisLine={false}

@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { format } from "date-fns";
 import { rankTierToName } from "@/lib/utils";
+import { niceScale } from "@/lib/chart-scale";
 import type { MmrSeriesRow } from "@/types/database";
 
 interface MmrChartProps {
@@ -40,8 +41,11 @@ export function MmrChart({ data }: MmrChartProps) {
     rankName: rankTierToName(d.rank_tier),
   }));
 
-  const minVal = Math.min(...chartData.map((d) => d.rankTier)) - 1;
-  const maxVal = Math.max(...chartData.map((d) => d.rankTier)) + 1;
+  // Y axis follows the rank tiers actually reached (plus a little room).
+  const yScale = niceScale(chartData.flatMap((d) => [d.rankTier, d.ma7]), {
+    integer: true,
+    minSpan: 2,
+  });
 
   // Find rank-up moments (rank tier increased)
   const rankUpPoints = chartData
@@ -74,8 +78,8 @@ export function MmrChart({ data }: MmrChartProps) {
               minTickGap={32}
             />
             <YAxis
-              domain={[minVal, maxVal]}
-              allowDecimals={false}
+              domain={yScale.domain}
+              ticks={yScale.ticks}
               // Wide enough for "Legend 4" / "Immortal" without clipping.
               width={76}
               tick={{ fill: "#999999", fontSize: 11 }}
