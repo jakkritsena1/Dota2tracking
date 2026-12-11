@@ -5,6 +5,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, ReferenceLine, Legend,
 } from "recharts";
+import { niceScale } from "@/lib/chart-scale";
 import type { MmrSeriesRow, MmrForecastRow } from "@/types/database";
 import { rankTierToName } from "@/lib/utils";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -50,6 +51,15 @@ export function MmrForecast({ series, forecast }: Props) {
   }));
 
   const forecastPoints = forecast ? buildForecastPoints(series, forecast) : [];
+  // Rank tiers sit around 10–80, so an axis from 0 flattened every line.
+  const histScale = niceScale(
+    chartData.flatMap((d) => [d.rank_tier, d.ma7]),
+    { integer: true, minSpan: 2 },
+  );
+  const fcScale = niceScale(
+    forecastPoints.map((d) => d.projected),
+    { integer: true, minSpan: 2, include: [forecast?.confidence_low, forecast?.confidence_high].filter((v): v is number => v != null) },
+  );
 
   const nextRankName = forecast?.next_rank_tier ? rankTierToName(forecast.next_rank_tier) : null;
   const weeksEst = forecast?.estimated_weeks;
@@ -84,7 +94,15 @@ export function MmrForecast({ series, forecast }: Props) {
           <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
             <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#999999" }} tickLine={false} />
-            <YAxis tick={{ fontSize: 10, fill: "#999999" }} tickLine={false} axisLine={false} width={36} />
+            <YAxis
+              domain={histScale.domain}
+              ticks={histScale.ticks}
+              tickFormatter={(v: number) => rankTierToName(v)}
+              tick={{ fontSize: 10, fill: "#999999" }}
+              tickLine={false}
+              axisLine={false}
+              width={76}
+            />
             <Tooltip
               contentStyle={{ background: "#141414", border: "1px solid #262626", borderRadius: 8 }}
               labelStyle={{ color: "#999999", fontSize: 11 }}
@@ -121,7 +139,15 @@ export function MmrForecast({ series, forecast }: Props) {
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
                 <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#999999" }} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: "#999999" }} tickLine={false} axisLine={false} width={36} />
+                <YAxis
+                  domain={fcScale.domain}
+                  ticks={fcScale.ticks}
+                  tickFormatter={(v: number) => rankTierToName(v)}
+                  tick={{ fontSize: 10, fill: "#999999" }}
+                  tickLine={false}
+                  axisLine={false}
+                  width={76}
+                />
                 <Tooltip
                   contentStyle={{ background: "#141414", border: "1px solid #262626", borderRadius: 8 }}
                   labelStyle={{ color: "#999999", fontSize: 11 }}

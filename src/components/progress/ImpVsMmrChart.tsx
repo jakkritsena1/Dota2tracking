@@ -5,6 +5,7 @@ import {
   ScatterChart, Scatter, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, ReferenceLine,
 } from "recharts";
+import { niceScale } from "@/lib/chart-scale";
 import type { WeeklyImpVsMmrRow } from "@/types/database";
 import { format } from "date-fns";
 import { th } from "date-fns/locale";
@@ -43,6 +44,8 @@ export function ImpVsMmrChart({ data }: Props) {
   })).filter(d => d.avg_imp != null);
 
   const avgImp = chartData.reduce((a, d) => a + (d.avg_imp ?? 0), 0) / chartData.length;
+  const xScale = niceScale(chartData.map((d) => d.avg_imp));
+  const yScale = niceScale(chartData.map((d) => d.mmr_delta), { integer: true, include: [0], minSpan: 2 });
 
   return (
     <Card>
@@ -59,6 +62,8 @@ export function ImpVsMmrChart({ data }: Props) {
               dataKey="avg_imp"
               type="number"
               name="IMP"
+              domain={xScale.domain}
+              ticks={xScale.ticks}
               tick={{ fontSize: 10, fill: "#999999" }}
               tickLine={false}
               label={{ value: "Impact", position: "insideBottom", offset: -4, fill: "#999999", fontSize: 10 }}
@@ -67,6 +72,8 @@ export function ImpVsMmrChart({ data }: Props) {
               dataKey="mmr_delta"
               type="number"
               name="MMR delta"
+              domain={yScale.domain}
+              ticks={yScale.ticks}
               tick={{ fontSize: 10, fill: "#999999" }}
               tickLine={false}
               axisLine={false}

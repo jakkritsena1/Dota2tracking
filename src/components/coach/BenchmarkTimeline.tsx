@@ -5,6 +5,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, ReferenceLine, Legend,
 } from "recharts";
+import { niceScale } from "@/lib/chart-scale";
 import type { Benchmark } from "@/types/database";
 import { Card, CardHeader } from "@/components/ui/Card";
 
@@ -24,6 +25,9 @@ interface Props {
 export function BenchmarkTimeline({ data, benchmarks }: Props) {
   const latestGpm = benchmarks.find(b => b.metric === "gpm");
   const latestXpm = benchmarks.find(b => b.metric === "xpm");
+
+  // Y axis follows the plotted GPM range instead of starting at 0.
+  const gpmScale = niceScale(data.flatMap((d) => [d.my_gpm, d.p50_gpm]));
 
   if (data.length < 3) {
     return (
@@ -58,7 +62,15 @@ export function BenchmarkTimeline({ data, benchmarks }: Props) {
           <LineChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
             <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#999999" }} tickLine={false} />
-            <YAxis tick={{ fontSize: 10, fill: "#999999" }} tickLine={false} axisLine={false} width={36} />
+            <YAxis
+              domain={gpmScale.domain}
+              ticks={gpmScale.ticks}
+              allowDataOverflow
+              tick={{ fontSize: 10, fill: "#999999" }}
+              tickLine={false}
+              axisLine={false}
+              width={36}
+            />
             <Tooltip
               contentStyle={{ background: "#141414", border: "1px solid #262626", borderRadius: 8 }}
               labelStyle={{ color: "#999999", fontSize: 11 }}

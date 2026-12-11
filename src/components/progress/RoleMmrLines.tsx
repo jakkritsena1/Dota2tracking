@@ -5,6 +5,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
+import { niceScale } from "@/lib/chart-scale";
 import { rankTierToName } from "@/lib/utils";
 import { Card, CardHeader } from "@/components/ui/Card";
 
@@ -38,6 +39,12 @@ export function RoleMmrLines({ data, roles }: Props) {
     );
   }
 
+  // Axis spans only the rank tiers actually reached, across all roles.
+  const scale = niceScale(
+    data.flatMap((d) => roles.map((r) => (d as Record<string, unknown>)[r] as number | null | undefined)),
+    { integer: true, minSpan: 2 },
+  );
+
   return (
     <Card>
       <CardHeader title="MMR แยกตามบทบาท" icon={<Users size={14} />} />
@@ -47,10 +54,12 @@ export function RoleMmrLines({ data, roles }: Props) {
             <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
             <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#999999" }} tickLine={false} />
             <YAxis
+              domain={scale.domain}
+              ticks={scale.ticks}
               tick={{ fontSize: 10, fill: "#999999" }}
               tickLine={false}
               axisLine={false}
-              width={36}
+              width={76}
               tickFormatter={(v: number) => rankTierToName(v)}
             />
             <Tooltip
