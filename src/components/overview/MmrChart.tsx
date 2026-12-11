@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import {
-  LineChart,
+  ComposedChart,
+  Area,
   Line,
   XAxis,
   YAxis,
@@ -29,6 +30,9 @@ export function MmrChart({ data }: MmrChartProps) {
   }
 
   const chartData = data.map((d) => ({
+    // Numeric time axis: one point per match, so a "dd/MM" category axis
+    // printed the same day several times.
+    ts: new Date(d.start_time).getTime(),
     date: format(new Date(d.start_time), "dd/MM"),
     rankTier: d.rank_tier,
     ma7: Number(d.ma7),
@@ -43,24 +47,37 @@ export function MmrChart({ data }: MmrChartProps) {
   const rankUpPoints = chartData
     .slice(1)
     .filter((d, i) => d.rankTier > chartData[i].rankTier)
-    .map((d) => d.date);
+    .map((d) => d.ts);
 
   return (
     <section aria-label="กราฟ MMR journey">
       <p className="section-title">MMR Journey</p>
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+          <ComposedChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id="mmrArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#2563EB" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="#2563EB" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#262626" vertical={false} />
             <XAxis
-              dataKey="date"
+              dataKey="ts"
+              type="number"
+              scale="time"
+              domain={["dataMin", "dataMax"]}
+              tickFormatter={(v: number) => format(new Date(v), "dd/MM")}
               tick={{ fill: "#999999", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
-              interval="preserveStartEnd"
+              minTickGap={32}
             />
             <YAxis
               domain={[minVal, maxVal]}
+              allowDecimals={false}
+              // Wide enough for "Legend 4" / "Immortal" without clipping.
+              width={76}
               tick={{ fill: "#999999", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
@@ -74,6 +91,7 @@ export function MmrChart({ data }: MmrChartProps) {
                 fontSize: "12px",
                 color: "#E6E6E6",
               }}
+              labelFormatter={(v: number) => format(new Date(v), "dd/MM HH:mm")}
               formatter={(_: unknown, __: unknown, props: { payload?: { rankName?: string } }) => [
                 props.payload?.rankName ?? "—",
                 "Rank",
@@ -85,19 +103,22 @@ export function MmrChart({ data }: MmrChartProps) {
               <ReferenceLine
                 key={date}
                 x={date}
+                ifOverflow="extendDomain"
                 stroke="#2ACB4F"
                 strokeDasharray="4 2"
                 strokeOpacity={0.6}
               />
             ))}
 
-            {/* MA7 smooth line */}
-            <Line
+            {/* MA7 trend as a filled area */}
+            <Area
               type="monotone"
               dataKey="ma7"
-              stroke="#4C9BE8"
+              stroke="#60A5FA"
               strokeWidth={2}
+              fill="url(#mmrArea)"
               dot={false}
+              activeDot={false}
               name="MA(7)"
               aria-hidden
             />
@@ -106,7 +127,7 @@ export function MmrChart({ data }: MmrChartProps) {
             <Line
               type="stepAfter"
               dataKey="rankTier"
-              stroke="#4C9BE8"
+              stroke="#60A5FA"
               strokeOpacity={0.3}
               strokeWidth={1}
               dot={(props: { cx: number; cy: number; payload: { isWin: boolean } }) => {
@@ -124,7 +145,7 @@ export function MmrChart({ data }: MmrChartProps) {
               }}
               name="Rank Tier"
             />
-          </LineChart>
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
 

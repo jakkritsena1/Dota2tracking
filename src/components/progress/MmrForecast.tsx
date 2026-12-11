@@ -94,7 +94,7 @@ export function MmrForecast({ series, forecast }: Props) {
             <Line
               dataKey="rank_tier"
               name="Rank tier"
-              stroke="#4C9BE8"
+              stroke="#60A5FA"
               strokeWidth={1.5}
               dot={false}
             />
@@ -135,10 +135,10 @@ export function MmrForecast({ series, forecast }: Props) {
                   dot={false}
                 />
                 {forecast?.confidence_low != null && (
-                  <ReferenceLine y={forecast.confidence_low} stroke="#4C9BE8" strokeDasharray="3 3" label={{ value: "90% CI", fill: "#999999", fontSize: 10 }} />
+                  <ReferenceLine y={forecast.confidence_low} stroke="#60A5FA" strokeDasharray="3 3" label={{ value: "90% CI", fill: "#999999", fontSize: 10 }} />
                 )}
                 {forecast?.confidence_high != null && (
-                  <ReferenceLine y={forecast.confidence_high} stroke="#4C9BE8" strokeDasharray="3 3" />
+                  <ReferenceLine y={forecast.confidence_high} stroke="#60A5FA" strokeDasharray="3 3" />
                 )}
               </LineChart>
             </ResponsiveContainer>

@@ -1,22 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Inter, Noto_Sans_Thai } from "next/font/google";
+import { IBM_Plex_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import AppShell, { type Profile } from "@/components/layout/AppShell";
 import { getServerSupabaseForUser } from "@/lib/supabase/server-user";
 
 // Self-hosted by next/font at build time: no render-blocking request to
 // Google Fonts on page load.
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-inter",
-  display: "swap",
-});
-const notoSansThai = Noto_Sans_Thai({
-  subsets: ["thai"],
+const plexThai = IBM_Plex_Sans_Thai({
+  subsets: ["thai", "latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-thai",
+  variable: "--font-plex-thai",
   display: "swap",
 });
 
@@ -60,7 +54,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="th" suppressHydrationWarning className={`${inter.variable} ${notoSansThai.variable}`}>
+    <html lang="th" suppressHydrationWarning className={plexThai.variable}>
       <body>
         <AppShell profile={profile}>{children}</AppShell>
         <SpeedInsights />

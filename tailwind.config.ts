@@ -28,13 +28,16 @@ const config: Config = {
           "overlay-strong": "rgba(255,255,255,0.08)",
         },
         accent: {
-          // Teal is STRATZ's actual brand hue (their nav/CTA gradient runs
-          // #0BAFD0 → #078197); blue is kept as the older link colour.
-          teal: "#10A4C1",
-          "teal-bright": "#0BAFD0",
-          "teal-deep": "#078197",
-          "teal-dim": "#13343A",
-          blue: "#4C9BE8",
+          // Brand/interactive blue (2026-12 redesign, chosen by the owner:
+          // navy blue on black). The token keeps its old "teal" name so every
+          // component picks it up without a rename. `teal` is the text/line
+          // shade (passes 4.5:1 on black); `teal-deep` is the solid fill
+          // behind white text.
+          teal: "#60A5FA",
+          "teal-bright": "#93C5FD",
+          "teal-deep": "#2563EB",
+          "teal-dim": "#14203A",
+          blue: "#60A5FA",
           "blue-dim": "#1B3A57",
           green: "#2ACB4F",
           "green-dim": "#123A1E",
@@ -76,7 +79,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "var(--font-noto-thai)", "system-ui", "sans-serif"],
+        sans: ["var(--font-plex-thai)", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       borderRadius: {

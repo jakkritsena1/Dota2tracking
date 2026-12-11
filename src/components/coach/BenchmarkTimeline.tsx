@@ -67,7 +67,7 @@ export function BenchmarkTimeline({ data, benchmarks }: Props) {
             <Line
               dataKey="my_gpm"
               name="GPM ของฉัน"
-              stroke="#4C9BE8"
+              stroke="#60A5FA"
               strokeWidth={2}
               dot={false}
               connectNulls

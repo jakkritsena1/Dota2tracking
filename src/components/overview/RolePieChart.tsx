@@ -11,7 +11,7 @@ import {
 } from "recharts";
 
 const ROLE_COLORS: Record<string, string> = {
-  carry:       "#4C9BE8",
+  carry:       "#60A5FA",
   mid:         "#8B5CF6",
   offlane:     "#F59E0B",
   support:     "#2ACB4F",

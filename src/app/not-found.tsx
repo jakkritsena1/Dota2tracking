@@ -12,7 +12,7 @@ export default function NotFound() {
         action={
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-accent-teal text-white text-sm font-medium hover:bg-accent-teal/80 transition-colors focus-ring"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-accent-teal-deep text-white text-sm font-medium hover:bg-accent-teal-deep/80 transition-colors focus-ring"
           >
             กลับหน้าแรก
           </Link>

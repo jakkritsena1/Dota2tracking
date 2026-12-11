@@ -34,7 +34,7 @@ function dotColor(d: HeroPoolWithMetaRow): string {
   const goodPlayer = d.player_wr >= 0.5;
   const goodMeta = (d.meta_wr ?? 0.5) >= 0.51;
   if (goodPlayer && goodMeta) return "#2ACB4F"; // green: strong + meta
-  if (goodPlayer && !goodMeta) return "#4C9BE8"; // blue: strong, meta weak
+  if (goodPlayer && !goodMeta) return "#60A5FA"; // blue: strong, meta weak
   if (!goodPlayer && goodMeta) return "#F59E0B"; // yellow: meta ok, you struggle
   return "#EC041F"; // red: avoid
 }

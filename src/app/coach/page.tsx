@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getServerSupabaseForUser } from "@/lib/supabase/server-user";
-import { parseRange, parseRole, rangeToStartDate } from "@/lib/utils";
+import { latestWeaknesses, parseRange, parseRole, rangeToStartDate } from "@/lib/utils";
 import { RangeSelector } from "@/components/shared/RangeSelector";
 import { RadarAxes } from "@/components/coach/RadarAxes";
 import { WeaknessCards } from "@/components/coach/WeaknessCards";
@@ -47,8 +47,11 @@ export default async function CoachPage({ searchParams }: PageProps) {
     db
       .from("weaknesses")
       .select("*")
+      // Every compute run inserts a fresh top 3 without deleting the old
+      // ones, so newest run first; latestWeaknesses() keeps only that run.
+      .order("computed_at", { ascending: false })
       .order("rank_order", { ascending: true })
-      .limit(3),
+      .limit(30),
 
     // CO-4: Goal progress
     db.rpc("get_goal_progress"),
@@ -69,7 +72,7 @@ export default async function CoachPage({ searchParams }: PageProps) {
   ]);
 
   const radarScores = (radarData as RadarScoreRow[] | null) ?? [];
-  const weaknesses = (weaknessData as Weakness[] | null) ?? [];
+  const weaknesses = latestWeaknesses((weaknessData as Weakness[] | null) ?? []);
   const goals = (goalData as GoalProgressRow[] | null) ?? [];
   const benchmarks = (benchmarkData as Benchmark[] | null) ?? [];
 

@@ -70,8 +70,8 @@ export function RadarAxes({ scores }: Props) {
             />
             <Radar
               dataKey="score"
-              stroke="#4C9BE8"
-              fill="#4C9BE8"
+              stroke="#60A5FA"
+              fill="#60A5FA"
               fillOpacity={0.25}
               strokeWidth={2}
             />
