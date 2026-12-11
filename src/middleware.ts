@@ -42,6 +42,8 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico).*)",
+    // Icon and link-preview image must load for signed-out visitors and link
+    // crawlers too, so they skip the auth redirect.
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|opengraph-image).*)",
   ],
 };

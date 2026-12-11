@@ -35,7 +35,7 @@ export function FormBar({ matches }: FormBarProps) {
       </div>
 
       <ol
-        className="flex gap-1.5"
+        className="flex flex-wrap gap-1.5"
         aria-label="ผลการแข่งขัน 10 เกมล่าสุด เรียงจากเก่าไปใหม่"
       >
         {matches.map((m) => (

@@ -130,6 +130,7 @@ export const HEROES: Record<number, { displayName: string; shortName: string }> 
   137: { displayName: "Primal Beast", shortName: "primal_beast" },
   138: { displayName: "Muerta", shortName: "muerta" },
   145: { displayName: "Kez", shortName: "kez" },
+  150: { displayName: "Bex & Bogg", shortName: "bex" },
   155: { displayName: "Largo", shortName: "largo" },
 };
 
@@ -141,12 +142,18 @@ export function getHeroShortName(heroId: number): string {
   return HEROES[heroId]?.shortName ?? `hero_${heroId}`;
 }
 
+// Heroes the STRATZ CDN has no art for yet: fall back to Valve's own CDN.
+const VALVE_HERO_ART = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes";
+const STRATZ_MISSING_ART = new Set(["bex"]);
+
 export function heroIconUrl(heroId: number): string {
   const shortName = getHeroShortName(heroId);
+  if (STRATZ_MISSING_ART.has(shortName)) return `${VALVE_HERO_ART}/${shortName}.png`;
   return `https://cdn.stratz.com/images/dota2/heroes/${shortName}_icon.png`;
 }
 
 export function heroBannerUrl(heroId: number): string {
   const shortName = getHeroShortName(heroId);
+  if (STRATZ_MISSING_ART.has(shortName)) return `${VALVE_HERO_ART}/${shortName}.png`;
   return `https://cdn.stratz.com/images/dota2/heroes/${shortName}_vert.png`;
 }

@@ -76,7 +76,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["Inter", "Noto Sans Thai", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "var(--font-noto-thai)", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       borderRadius: {

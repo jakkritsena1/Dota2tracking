@@ -29,7 +29,9 @@ import type {
 } from "@/types/database";
 
 export const metadata: Metadata = {
-  title: "Overview",
+  // The root page shares a segment with the layout, so the layout's title
+  // template does not apply here: spell the full title out.
+  title: { absolute: "Overview | Dota 2 Dashboard" },
   description: "ภาพรวมสถิติ Dota 2 ของฉัน",
 };
 
