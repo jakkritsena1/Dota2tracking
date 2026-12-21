@@ -4,6 +4,7 @@ import { IBM_Plex_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import AppShell, { type Profile } from "@/components/layout/AppShell";
 import { getServerSupabaseForUser } from "@/lib/supabase/server-user";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 // Self-hosted by next/font at build time: no render-blocking request to
 // Google Fonts on page load.
