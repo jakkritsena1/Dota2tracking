@@ -2,10 +2,10 @@
 import numpy as np
 from numba import njit
 from collections import namedtuple
-P=namedtuple('P','''harry doom h_lot h_cap_eq h_risk h_mart h_tp1min h_lh h_missmax h_rdef h_limit h_day15 h_filters
+P=namedtuple('P','''harry doom h_lot h_cap_eq h_risk h_mart h_tp1min h_lh h_missmax h_rdef h_limit h_day15 h_filters h_tp2 h_be h_trail h_slmin h_slmax
  d_lot d_eq d_nleg d_mult d_tp1 d_tpm d_step d_sl d_atrpre d_atr4 d_rsi4 d_relax d_trend d_newsadd d_wkend d_r5 d_monday
  p_day p_dd p_nodup eq0''')
-BASE=dict(harry=0,doom=0,h_lot=1.5,h_cap_eq=0.,h_risk=0.,h_mart=0,h_tp1min=.5,h_lh=1,h_missmax=0,h_rdef=0,h_limit=.5,h_day15=1,h_filters=1,
+BASE=dict(harry=0,doom=0,h_lot=1.5,h_cap_eq=0.,h_risk=0.,h_mart=0,h_tp1min=.5,h_lh=1,h_missmax=0,h_rdef=0,h_limit=.5,h_day15=1,h_filters=15,h_tp2=2.5,h_be=1,h_trail=0.,h_slmin=8.,h_slmax=20.,
  d_lot=.4,d_eq=87.,d_nleg=4,d_mult=2.,d_tp1=10.,d_tpm=2.,d_step=4.,d_sl=10.,d_atrpre=0,d_atr4=1,d_rsi4=1,d_relax=1,d_trend=0,d_newsadd=0,d_wkend=0,d_r5=1,d_monday=1,
  p_day=0.,p_dd=0.,p_nodup=0,eq0=360.)
 def params(**k): d=dict(BASE); assert set(k)<=set(d),k; d.update(k); return P(**{a:float(v) for a,v in d.items()})
@@ -32,14 +32,15 @@ def run(M,Q,sig,last,news,day,wd,mins,tmin,p,k0,k1,stop_ruin):
                     else: s=Q[i,0]>Q[i,12] and c<Q[i,12]
                     if not s: continue
                     if p.h_filters:
-                        if p.h_lh==1 and (Q[i,13] if d==1 else Q[i,14]): continue
-                        if p.h_lh==2 and (Q[i,15] if d==1 else Q[i,16]): continue
-                        if (Q[i,18] if d==1 else Q[i,17]): continue
-                        if Q[i,5]<.7 or Q[i,10]<.06: continue
+                        fm=int(p.h_filters)   # 1=LH/HL 2=แท่งเทียน 4=แท่งสั้น 8=กรอบ20วัน
+                        if fm&1 and p.h_lh==1 and (Q[i,13] if d==1 else Q[i,14]): continue
+                        if fm&1 and p.h_lh==2 and (Q[i,15] if d==1 else Q[i,16]): continue
+                        if fm&2 and (Q[i,18] if d==1 else Q[i,17]): continue
+                        if (fm&4 and Q[i,5]<.7) or (fm&8 and Q[i,10]<.06): continue
                     if p.p_nodup and dn>0 and dd==d: continue
                     e=M[k,4] if d==1 else -M[k,0]
-                    sl=(Q[i,1] if d==1 else -Q[i,0])-.5; dist=max(e-sl,8.); 
-                    if dist>20: continue
+                    sl=(Q[i,1] if d==1 else -Q[i,0])-.5; dist=max(e-sl,p.h_slmin); 
+                    if dist>p.h_slmax: continue
                     for j in range(2):
                         if st[j]==0:
                             st[j]=1; H[j,0]=d; H[j,1]=e-p.h_limit*dist; H[j,2]=e-dist; H[j,3]=dist; H[j,4]=tmin[k]+15; H[j,5]=e; hday+=1; break
@@ -69,7 +70,7 @@ def run(M,Q,sig,last,news,day,wd,mins,tmin,p,k0,k1,stop_ruin):
                 eo=M[k,4] if d==1 else -M[k,0]; el=M[k,6] if d==1 else -M[k,1]; ent=0.;ok=False
                 if tmin[k]>=H[j,4]:
                     ent=eo; ok=True
-                    if p.h_missmax and (ent-H[j,2]>20 or ent-H[j,5]>.5*H[j,3]): st[j]=0; continue
+                    if p.h_missmax and (ent-H[j,2]>p.h_slmax or ent-H[j,5]>.5*H[j,3]): st[j]=0; continue
                     if ent-H[j,2]<=0: st[j]=0; continue
                 elif el<=H[j,1]: ent=min(eo,H[j,1]); ok=True
                 if not ok: continue
@@ -79,11 +80,11 @@ def run(M,Q,sig,last,news,day,wd,mins,tmin,p,k0,k1,stop_ruin):
                 else: lot=p.h_lot*(1.5**mart if p.h_mart else 1.)
                 if lot<.02: st[j]=0; continue
                 # TP1 = swing ใกล้สุดที่ >= tp1min R (M15, 200 แท่ง) ถ้าไม่มี/ไกลกว่า 2.5R ใช้ 2.5R
-                best=ent+2.5*R; L=last[k]
+                best=ent+p.h_tp2*R; L=last[k]
                 for z in range(max(0,L-200),L-1):
                     v=Q[z,19] if d==1 else -Q[z,20]
                     if v==v and v>=ent+p.h_tp1min*R and v<best: best=v
-                H[j,6]=ent;H[j,7]=R;H[j,8]=lot;H[j,9]=best;H[j,10]=ent+2.5*R;H[j,11]=0.; H[j,4]=k; H[j,5]=ent-H[j,2]
+                H[j,6]=ent;H[j,7]=R;H[j,8]=lot;H[j,9]=best;H[j,10]=ent+p.h_tp2*R;H[j,11]=0.; H[j,4]=k; H[j,5]=ent-H[j,2]
                 st[j]=2; newfill=True
             ent=H[j,6]; half=H[j,8]/2; done=False
             if x<=H[j,2]:
@@ -94,9 +95,10 @@ def run(M,Q,sig,last,news,day,wd,mins,tmin,p,k0,k1,stop_ruin):
                     if f>=H[j,10]: H[j,11]+=(H[j,10]-ent)*half; done=True
                     else:
                         st[j]=3
-                        if H[j,9]>ent+.6: H[j,2]=ent+.6
+                        if p.h_be and H[j,9]>ent+.6: H[j,2]=ent+.6
                         if xc<=H[j,2]: H[j,11]+=(min(xc,H[j,2])-ent)*half; done=True
                 elif st[j]==3 and f>=H[j,10]: H[j,11]+=(H[j,10]-ent)*half; done=True
+            if not done and st[j]==3 and p.h_trail>0: H[j,2]=max(H[j,2],f-p.h_trail*H[j,5])
             if done:
                 g=H[j,11]; bal+=g; dl+=min(0,g); mart=0 if g>0 else min(mart+1,3)
                 T[nt]=np.array([1,H[j,4],k,d,g,H[j,8],g/(H[j,8]*H[j,5]),st[j],H[j,5],bal]); nt+=1; st[j]=0
